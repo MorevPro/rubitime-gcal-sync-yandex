@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+from unittest.mock import Mock
 
 import webhook_handler
 from app.routes import webhook as webhook_route
@@ -30,7 +31,10 @@ def test_webhook_returns_400_on_empty_body() -> None:
     assert json.loads(response["body"]) == {"ok": False, "error": "empty_or_invalid_body"}
 
 
-def test_webhook_decodes_base64_body() -> None:
+def test_webhook_decodes_base64_body(monkeypatch) -> None:
+    process_webhook = Mock()
+    monkeypatch.setattr(webhook_handler, "process_webhook", process_webhook)
+
     raw = json.dumps(
         {
             "event": "event-remove-record",
@@ -45,6 +49,7 @@ def test_webhook_decodes_base64_body() -> None:
     body = json.loads(response["body"])
     assert body["record_id"] == 42
     assert body["event"] == "event-remove-record"
+    assert process_webhook.call_args.args[:2] == ("event-remove-record", 42)
 
 
 def test_webhook_processes_and_returns_ok(monkeypatch) -> None:

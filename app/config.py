@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PositiveInt
 
 
 _ROOT = Path(__file__).resolve().parent.parent
@@ -64,7 +64,9 @@ class Settings(BaseModel):
     rubitime_branch_id: int = Field(default=0)
     rubitime_cooperator_id: int = Field(default=0)
     rubitime_service_id: int = Field(default=0)
+    rubitime_service_durations: dict[PositiveInt, PositiveInt] = Field(default_factory=dict)
     rubitime_only_available: bool = Field(default=True)
+    rubitime_service_duration_minutes: int = Field(default=60, gt=0)
     event_timezone: str = Field(default="Europe/Moscow")
     event_location: str = Field(default="Москва")
     calendar_summary_template: str = Field(default="{payment_prefix}{name} | {price}")
@@ -81,7 +83,11 @@ class Settings(BaseModel):
             rubitime_branch_id=_env_int("RUBITIME_BRANCH_ID", 0),
             rubitime_cooperator_id=_env_int("RUBITIME_COOPERATOR_ID", 0),
             rubitime_service_id=_env_int("RUBITIME_SERVICE_ID", 0),
+            rubitime_service_durations=dict(
+                item.split(":") for item in _env("RUBITIME_SERVICE_DURATIONS").split()
+            ),
             rubitime_only_available=_env_bool("RUBITIME_ONLY_AVAILABLE", True),
+            rubitime_service_duration_minutes=_env_int("RUBITIME_SERVICE_DURATION_MINUTES", 60),
             event_timezone=_env("EVENT_TIMEZONE", "Europe/Moscow"),
             event_location=_env(
                 "EVENT_LOCATION",

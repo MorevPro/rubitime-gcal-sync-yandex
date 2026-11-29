@@ -67,7 +67,9 @@ rubitime-gcal-sync-yandex/
 | `RUBITIME_API_KEY` | да | - | API-ключ Rubitime |
 | `RUBITIME_BRANCH_ID` | да | `0` | ID филиала |
 | `RUBITIME_COOPERATOR_ID` | да | `0` | ID сотрудника |
-| `RUBITIME_SERVICE_ID` | да | `0` | ID услуги |
+| `RUBITIME_SERVICE_DURATIONS` | для нескольких услуг | - | Пары `ID:минуты` через пробел, например `101:90 102:60 103:30` |
+| `RUBITIME_SERVICE_ID` | без списка услуг | `0` | ID одной услуги |
+| `RUBITIME_SERVICE_DURATION_MINUTES` | нет | `60` | Длительность одной услуги в минутах |
 | `RUBITIME_ONLY_AVAILABLE` | нет | `true` | Запрашивать только свободные слоты |
 | `EVENT_TIMEZONE` | нет | `Europe/Moscow` | Часовой пояс событий |
 | `EVENT_LOCATION` | нет | `Москва` | Адрес события по умолчанию |
@@ -77,6 +79,8 @@ rubitime-gcal-sync-yandex/
 | `LOG_LEVEL` | нет | `INFO` | Уровень логирования |
 
 `RUBITIME_SYNC_INTERVAL_SECONDS` не используется. Интервал запуска задаётся cron-выражением Timer-триггера Yandex Cloud.
+
+Rubitime возвращает доступные старты отдельно для каждой услуги. Синхронизация прибавляет к старту длительность соответствующей услуги и объединяет интервалы, которые соприкасаются или пересекаются. При одинаковом старте сохраняется самый поздний конец. Google Calendar обновляется после успешных ответов по всем настроенным услугам.
 
 ### Доступ Google Calendar
 
@@ -128,7 +132,7 @@ python scripts/local_invoke.py schedule
 Скрипт создаёт две функции:
 
 - `rubitime-gcal-webhook` с entrypoint `webhook_handler.handler`, публичным HTTP-вызовом и таймаутом `10s`.
-- `rubitime-gcal-schedule` с entrypoint `schedule_handler.handler` и таймаутом `60s`.
+- `rubitime-gcal-schedule` с entrypoint `schedule_handler.handler` и таймаутом `300s`.
 
 Также скрипт выдаёт Timer доступ к schedule-функции и создаёт триггер `rubitime-gcal-schedule-timer`, запускающий синхронизацию каждые 5 минут (`*/5 * * * ? *`).
 

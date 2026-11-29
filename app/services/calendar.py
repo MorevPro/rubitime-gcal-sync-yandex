@@ -237,7 +237,7 @@ class CalendarService:
                 private_extended_property=private_extended_property,
             )
             try:
-                result = request.execute()
+                result = request.execute(num_retries=2)
             except HttpError as exc:
                 self._log_error("list", "events", exc)
                 raise
